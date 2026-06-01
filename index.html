@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil de Presión Arterial - APS Chile</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Outfit & Plus Jakarta Sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome para Íconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f1f5f9;
+        }
+        h1, h2, h3, h4 {
+            font-family: 'Outfit', sans-serif;
+        }
+        .transition-all-custom {
+            transition: all 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="text-slate-800 pb-20">
+
+    <!-- Navbar / Header -->
+    <header class="bg-gradient-to-r from-teal-700 via-teal-800 to-cyan-950 text-white py-12 px-6 shadow-lg relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]"></div>
+        <div class="max-w-6xl mx-auto relative z-10 text-center md:text-left flex flex-col md:flex-row justify-between items-center gap-6">
+            <div>
+                <span class="bg-teal-500/20 text-teal-300 border border-teal-500/30 text-xs font-bold px-3.5 py-1.5 rounded-full uppercase tracking-wider">
+                    <i class="fa-solid fa-laptop-medical mr-1.5"></i> Herramienta APS - Cristopher Erices R.
+                </span>
+                <h1 class="text-3xl md:text-4xl font-extrabold mt-3 tracking-tight">Perfil de Presión Arterial (PPA)</h1>
+                <p class="text-teal-100/90 mt-2 text-sm md:text-base max-w-xl">
+                    Guarda los datos del tamizaje clínico y obtén de inmediato la clasificación (Normal, Riesgo, Alta) con cálculo automatizado.
+                </p>
+            </div>
+            <div class="flex gap-3">
+                <a href="#simulador" class="bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold px-5 py-3 rounded-xl transition shadow-md text-sm">
+                    Ir al Simulador
+                </a>
+                <a href="#historial-seccion" class="bg-white/10 hover:bg-white/15 text-white font-semibold px-5 py-3 rounded-xl transition border border-white/10 text-sm">
+                    Historial de Fichas
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- SECCIÓN IZQUIERDA: HISTORIAL DE PACIENTES Y CONCEPTOS -->
+        <section id="guia" class="lg:col-span-5 space-y-6">
+            
+            <!-- PANEL DE PACIENTES GUARDADOS -->
+            <div id="historial-seccion" class="bg-white p-6 rounded-2xl shadow-sm border border-slate-150 space-y-4">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-lg font-bold text-teal-800 flex items-center gap-2">
+                        <i class="fa-solid fa-folder-open"></i> Fichas en Seguimiento
+                    </h2>
+                    <span id="contador-pacientes" class="bg-teal-100 text-teal-800 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+                </div>
+                
+                <p class="text-slate-500 text-xs">
+                    Selecciona un paciente para reanudar su control, editar sus datos o agregar los resultados de su segunda visita.
+                </p>
+
+                <!-- Buscador rápido -->
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                        <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                    </span>
+                    <input type="text" id="buscador-pacientes" oninput="renderizarListaPacientes()" placeholder="Buscar por RUT o Nombre..." class="w-full text-xs pl-9 pr-3 py-2 rounded-xl border border-slate-200 focus:outline-teal-500">
+                </div>
+
+                <!-- Lista de Pacientes -->
+                <div id="lista-pacientes" class="space-y-2 max-h-[220px] overflow-y-auto pr-1">
+                    <div class="text-center py-6 text-slate-400 text-xs">
+                        <i class="fa-solid fa-box-open text-lg mb-2 block"></i> No hay pacientes guardados en este navegador.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tarjeta Clasificación Documento Cristopher Erices R. -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+                <h2 class="text-lg font-bold text-teal-800 flex items-center gap-2">
+                    <i class="fa-solid fa-heart-pulse"></i> Rangos de Clasificación (PPA)
+                </h2>
+                <p class="text-slate-600 text-xs leading-relaxed">
+                    De acuerdo con el documento clínico, las cifras consolidadas de presión arterial se agrupan en tres rangos diagnósticos fundamentales:
+                </p>
+                <div class="space-y-2">
+                    <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-150 flex justify-between items-center text-xs">
+                        <div>
+                            <span class="font-bold text-emerald-800 uppercase block">Normal</span>
+                            <span class="text-slate-500">Tensión arterial en rangos estables.</span>
+                        </div>
+                        <span class="font-bold text-emerald-700 text-sm">Menor 120/80</span>
+                    </div>
+                    <div class="p-3 bg-amber-50 rounded-xl border border-amber-150 flex justify-between items-center text-xs">
+                        <div>
+                            <span class="font-bold text-amber-800 uppercase block">Riesgo (Prehipertensión)</span>
+                            <span class="text-slate-500">Requiere consejería e intervención.</span>
+                        </div>
+                        <span class="font-bold text-amber-700 text-sm">121-139 / 81-89</span>
+                    </div>
+                    <div class="p-3 bg-rose-50 rounded-xl border border-rose-150 flex justify-between items-center text-xs">
+                        <div>
+                            <span class="font-bold text-rose-800 uppercase block">Alta (Sospecha HTA)</span>
+                            <span class="text-slate-500">Activa derivación y protocolo GES.</span>
+                        </div>
+                        <span class="font-bold text-rose-700 text-sm">&ge; 140 / 90</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pasos Explicados -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-6">
+                <h2 class="text-lg font-bold text-teal-800 flex items-center gap-2">
+                    <i class="fa-solid fa-list-check"></i> El Flujo del Protocolo de Tamizaje
+                </h2>
+
+                <!-- Paso 1 -->
+                <div class="flex gap-4 relative">
+                    <div class="absolute left-4 top-8 bottom-0 w-[2px] bg-slate-100"></div>
+                    <div class="flex-shrink-0 w-8 h-8 rounded-full bg-teal-50 text-teal-700 border border-teal-200 flex items-center justify-center font-bold text-sm z-10">
+                        1
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-sm">Control Bilateral (Tomas 1 y 2)</h3>
+                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                            Se realiza una toma en el <strong>Brazo Izquierdo (I°)</strong> y otra en el <strong>Brazo Derecho (D°)</strong>. El brazo que presente la **PAS (Sistólica)** más alta se define como el <strong>brazo dominante</strong>.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Paso 2 -->
+                <div class="flex gap-4 relative">
+                    <div class="absolute left-4 top-8 bottom-0 w-[2px] bg-slate-100"></div>
+                    <div class="flex-shrink-0 w-8 h-8 rounded-full bg-teal-50 text-teal-700 border border-teal-200 flex items-center justify-center font-bold text-sm z-10">
+                        2
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-sm">Tomas en Brazo Dominante (Tomas 3 y 4)</h3>
+                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                            Esperando 2 minutos entre tomas, se realizan dos mediciones adicionales en el brazo dominante elegido. El promedio de estas dos tomas será el <strong>Promedio de la 1ª Visita</strong>.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Paso 3 -->
+                <div class="flex gap-4 relative">
+                    <div class="absolute left-4 top-8 bottom-0 w-[2px] bg-slate-100"></div>
+                    <div class="flex-shrink-0 w-8 h-8 rounded-full bg-teal-50 text-teal-700 border border-teal-200 flex items-center justify-center font-bold text-sm z-10">
+                        3
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-sm">Control de Visita 2 (Otro día)</h3>
+                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                            En una fecha distinta, se toman 2 mediciones en el <strong>brazo dominante</strong> seleccionado en la primera visita. El promedio de estas dos mediciones será el <strong>Promedio de la 2ª Visita</strong>.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Paso 4 -->
+                <div class="flex gap-4">
+                    <div class="flex-shrink-0 w-8 h-8 rounded-full bg-teal-50 text-teal-700 border border-teal-200 flex items-center justify-center font-bold text-sm z-10">
+                        4
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-sm">Criterio Diagnóstico Final</h3>
+                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                            Se calcula el promedio de ambos días. Si el valor es de <strong class="text-rose-700">&ge; 140/90 mmHg</strong> se confirma la sospecha diagnóstica para ingreso GES.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+            
+        </section>
+
+        <!-- SECCIÓN DERECHA: SIMULADOR Y FICHA DIGITAL -->
+        <section id="simulador" class="lg:col-span-7 space-y-6">
+            
+            <!-- Tarjeta Simulador de Datos -->
+            <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+                <div class="bg-slate-50 px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                    <div class="flex items-center gap-2">
+                        <span class="p-2 bg-teal-100 text-teal-800 rounded-lg text-xs"><i class="fa-solid fa-sliders"></i></span>
+                        <div>
+                            <h2 class="font-bold text-slate-800 text-sm">Consola del Simulador (PPA)</h2>
+                            <p class="text-slate-400 text-[10px]">Ingresa los valores de tensión arterial en mmHg</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="limpiarFormulario()" class="text-[10px] bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold px-2.5 py-1 rounded-md transition">
+                            <i class="fa-solid fa-eraser"></i> Nuevo Paciente
+                        </button>
+                        <button onclick="cargarDatosPorDefecto()" class="text-[10px] bg-teal-100 hover:bg-teal-200 text-teal-850 font-semibold px-2.5 py-1 rounded-md transition">
+                            Caso Ejemplo
+                        </button>
+                    </div>
+                </div>
+
+                <div class="p-6 space-y-6">
+                    
+                    <!-- Fila de Datos del Paciente -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 border-b border-slate-100 pb-4">
+                        <div>
+                            <label class="text-[10px] font-bold text-slate-500 uppercase block mb-1">Nombre Paciente</label>
+                            <input type="text" id="p_nombre" placeholder="Ej. Carlos Mendoza" class="w-full text-xs p-2 rounded-lg border border-slate-200 focus:outline-teal-500 font-semibold" oninput="sincronizarFicha()">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold text-slate-500 uppercase block mb-1">RUT (ID Único)</label>
+                            <input type="text" id="p_rut" placeholder="Ej. 12.345.678-9" class="w-full text-xs p-2 rounded-lg border border-slate-200 focus:outline-teal-500 font-semibold" oninput="sincronizarFicha()">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold text-slate-500 uppercase block mb-1">Edad</label>
+                            <input type="number" id="p_edad" placeholder="Ej. 52" class="w-full text-xs p-2 rounded-lg border border-slate-200 focus:outline-teal-500 font-semibold" oninput="sincronizarFicha()">
+                        </div>
+                    </div>
+
+                    <!-- Paso 1: Ambos brazos -->
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-bold text-teal-800 flex items-center gap-1.5 uppercase tracking-wider">
+                                <span class="w-5 h-5 rounded-full bg-teal-600 text-white flex items-center justify-center text-[10px]">1</span>
+                                Determinación de Brazo Dominante
+                            </span>
+                            <span id="live-brazo-badge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800"></span>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <!-- Brazo Izquierdo -->
+                            <div class="p-3 bg-slate-50 rounded-xl border border-slate-150">
+                                <span class="text-[11px] font-bold text-slate-700 block mb-2"><i class="fa-solid fa-arrow-left"></i> Brazo Izquierdo (I°)</span>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <input type="number" id="pa_izq_pas" class="w-full text-center text-xs p-2 rounded-lg border border-slate-200 focus:outline-teal-500 font-bold" oninput="dispararCalculoCompleto()">
+                                        <span class="text-[9px] text-slate-400 block text-center mt-1">PAS (Sist.)</span>
+                                    </div>
+                                    <div>
+                                        <input type="number" id="pa_izq_pad" class="w-full text-center text-xs p-2 rounded-lg border border-slate-200 focus:outline-teal-500 font-semibold" oninput="dispararCalculoCompleto()">
+                                        <span class="text-[9px] text-slate-400 block text-center mt-1">PAD (Diast.)</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Brazo Derecho -->
+                            <div class="p-3 bg-slate-50 rounded-xl border border-slate-150">
+                                <span class="text-[11px] font-bold text-slate-700 block mb-2">Brazo Derecho (D°) <i class="fa-solid fa-arrow-right"></i></span>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <input type="number" id="pa_der_pas" class="w-full text-center text-xs p-2 rounded-lg border border-slate-200 focus:outline-teal-500 font-bold" oninput="dispararCalculoCompleto()">
+                                        <span class="text-[9px] text-slate-400 block text-center mt-1">PAS (Sist.)</span>
+                                    </div>
+                                    <div>
+                                        <input type="number" id="pa_der_pad" class="w-full text-center text-xs p-2 rounded-lg border border-slate-200 focus:outline-teal-500 font-semibold" oninput="dispararCalculoCompleto()">
+                                        <span class="text-[9px] text-slate-400 block text-center mt-1">PAD (Diast.)</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Paso 2: Mediciones en Brazo Dominante (Tomas 3 y 4 - Visita 1) -->
+                    <div class="border-t border-slate-100 pt-4 space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-bold text-teal-800 flex items-center gap-1.5 uppercase tracking-wider">
+                                <span class="w-5 h-5 rounded-full bg-teal-600 text-white flex items-center justify-center text-[10px]">2</span>
+                                Visita 1: Tomas de Apoyo (Brazo Dominante)
+                            </span>
+                            <span id="live-v1-badge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900"></span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <!-- Toma 3 -->
+                            <div class="p-3 bg-slate-50/50 rounded-xl border border-slate-150">
+                                <span class="text-[11px] font-bold text-slate-600 block mb-2">Toma 3</span>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <input type="number" id="toma3_pas" class="w-full text-center text-xs p-2 rounded-lg border border-slate-200 focus:outline-teal-500" oninput="dispararCalculoCompleto()">
+                                    <input type="number" id="toma3_pad" class="w-full text-center text-xs p-2 rounded-lg border border-slate-200 focus:outline-teal-500" oninput="dispararCalculoCompleto()">
+                                </div>
+                                <div class="flex justify-between text-[9px] text-slate-400 px-1 mt-1">
+                                    <span>PAS</span>
+                                    <span>PAD</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Toma 4 -->
+                            <div class="p-3 bg-slate-50/50 rounded-xl border border-slate-150">
+                                <span class="text-[11px] font-bold text-slate-600 block mb-2">Toma 4</span>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <input type="number" id="toma4_pas" class="w-full text-center text-xs p-2 rounded-lg border border-slate-200 focus:outline-teal-500" oninput="dispararCalculoCompleto()">
+                                    <input type="number" id="toma4_pad" class="w-full text-center text-xs p-2 rounded-lg border border-slate-200 focus:outline-teal-500" oninput="dispararCalculoCompleto()">
+                                </div>
+                                <div class="flex justify-between text-[9px] text-slate-400 px-1 mt-1">
+                                    <span>PAS</span>
+                                    <span>PAD</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BOTÓN GUARDAR VISITA 1 -->
+                    <div class="flex gap-2">
+                        <button onclick="guardarProgreso('v1')" class="flex-1 bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 px-4 rounded-xl shadow-md transition text-xs uppercase tracking-wider flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-cloud-arrow-up"></i> Guardar Sólo Visita 1 (En Espera)
+                        </button>
+                    </div>
+
+                    <!-- Paso 3: Visita 2 (Toma 1 y 2) -->
+                    <div class="border-t border-slate-100 pt-4 space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-bold text-teal-800 flex items-center gap-1.5 uppercase tracking-wider">
+                                <span class="w-5 h-5 rounded-full bg-teal-600 text-white flex items-center justify-center text-[10px]">3</span>
+                                Visita 2: Tomas de Seguimiento (Mismo Brazo)
+                            </span>
+                            <span id="live-v2-badge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-900"></span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <!-- V2 Toma 1 -->
+                            <div class="p-3 bg-slate-50/50 rounded-xl border border-slate-150">
+                                <span class="text-[11px] font-bold text-slate-600 block mb-2">Visita 2 - Toma 1</span>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <input type="number" id="v2_t1_pas" class="w-full text-center text-xs p-2 rounded-lg border border-slate-200 focus:outline-teal-500" oninput="dispararCalculoCompleto()">
+                                    <input type="number" id="v2_t1_pad" class="w-full text-center text-xs p-2 rounded-lg border border-slate-200 focus:outline-teal-500" oninput="dispararCalculoCompleto()">
+                                </div>
+                                <div class="flex justify-between text-[9px] text-slate-400 px-1 mt-1">
+                                    <span>PAS</span>
+                                    <span>PAD</span>
+                                </div>
+                            </div>
+                            
+                            <!-- V2 Toma 2 -->
+                            <div class="p-3 bg-slate-50/50 rounded-xl border border-slate-150">
+                                <span class="text-[11px] font-bold text-slate-600 block mb-2">Visita 2 - Toma 2</span>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <input type="number" id="v2_t2_pas" class="w-full text-center text-xs p-2 rounded-lg border border-slate-200 focus:outline-teal-500" oninput="dispararCalculoCompleto()">
+                                    <input type="number" id="v2_t2_pad" class="w-full text-center text-xs p-2 rounded-lg border border-slate-200 focus:outline-teal-500" oninput="dispararCalculoCompleto()">
+                                </div>
+                                <div class="flex justify-between text-[9px] text-slate-400 px-1 mt-1">
+                                    <span>PAS</span>
+                                    <span>PAD</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Botón de Acción y Guardado Final -->
+                    <div class="flex flex-col md:flex-row gap-3">
+                        <button onclick="procesarPerfilCompleto()" class="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-4 rounded-xl shadow-md transition duration-200 text-xs uppercase tracking-wider flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-calculator"></i> Forzar Recalcular Todo
+                        </button>
+                        <button onclick="guardarProgreso('v2')" class="flex-1 bg-teal-900 hover:bg-teal-950 text-white font-bold py-3 px-4 rounded-xl shadow-md transition duration-200 text-xs uppercase tracking-wider flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-floppy-disk"></i> Registrar y Finalizar Ficha
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- FICHA CLÍNICA VIRTUAL -->
+            <div class="bg-white border-2 border-dashed border-slate-300 rounded-2xl p-6 shadow-sm space-y-6">
+                <div class="text-center pb-4 border-b border-slate-100">
+                    <span class="text-[9px] text-slate-400 font-bold uppercase tracking-widest block">Vista de Formulario Oficial</span>
+                    <h3 class="text-md font-bold text-slate-800 mt-1 uppercase tracking-wider">Perfil de Presión Arterial (PPA)</h3>
+                </div>
+
+                <!-- Cabecera de Ficha -->
+                <div class="grid grid-cols-2 gap-4 text-xs">
+                    <div>
+                        <p class="text-[10px] text-slate-400 font-bold uppercase">Nombre:</p>
+                        <p id="f_nombre" class="font-semibold text-slate-800 border-b border-slate-200 pb-1 h-5 mt-1"></p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-slate-400 font-bold uppercase">RUT:</p>
+                        <p id="f_rut" class="font-semibold text-slate-800 border-b border-slate-200 pb-1 h-5 mt-1"></p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-slate-400 font-bold uppercase">Edad:</p>
+                        <p id="f_edad" class="font-semibold text-slate-800 border-b border-slate-200 pb-1 h-5 mt-1"></p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-slate-400 font-bold uppercase">Fecha de Registro:</p>
+                        <p id="f_fecha" class="font-semibold text-slate-800 border-b border-slate-200 pb-1 h-5 mt-1"></p>
+                    </div>
+                </div>
+
+                <!-- Bloque de Registro Clínico -->
+                <div class="border border-slate-200 rounded-xl overflow-hidden text-xs">
+                    <div class="grid grid-cols-3 bg-slate-50 border-b border-slate-200 text-center font-bold text-slate-600 py-2 uppercase text-[10px]">
+                        <div>Medición / Toma</div>
+                        <div>PAS (Sistólica)</div>
+                        <div>PAD (Diastólica)</div>
+                    </div>
+
+                    <!-- Fila 1: Brazo Izquierdo -->
+                    <div class="grid grid-cols-3 border-b border-slate-150 py-2.5 text-center items-center">
+                        <div class="font-medium text-slate-500">1ra toma BRAZO I°</div>
+                        <div id="f_izq_pas" class="font-bold text-slate-800">-</div>
+                        <div id="f_izq_pad" class="font-medium text-slate-600">-</div>
+                    </div>
+
+                    <!-- Fila 2: Brazo Derecho -->
+                    <div class="grid grid-cols-3 border-b border-slate-150 py-2.5 text-center items-center">
+                        <div class="font-medium text-slate-500">2da toma BRAZO D°</div>
+                        <div id="f_der_pas" class="font-bold text-slate-800">-</div>
+                        <div id="f_der_pad" class="font-medium text-slate-600">-</div>
+                    </div>
+
+                    <!-- Alerta Brazo Dominante -->
+                    <div class="bg-teal-50/50 py-2 px-3 border-b border-slate-200 text-center text-[10px] text-teal-800 font-medium">
+                        <i class="fa-solid fa-circle-check"></i> Brazo Dominante Elegido: <strong id="f_brazo_dom">-</strong>
+                    </div>
+
+                    <!-- Fila 3: Toma 3 -->
+                    <div class="grid grid-cols-3 border-b border-slate-150 py-2.5 text-center items-center">
+                        <div class="font-medium text-slate-500">3ra toma BRAZO DOM.</div>
+                        <div id="f_t3_pas" class="font-bold text-slate-800">-</div>
+                        <div id="f_t3_pad" class="font-medium text-slate-600">-</div>
+                    </div>
+
+                    <!-- Fila 4: Toma 4 -->
+                    <div class="grid grid-cols-3 border-b border-slate-150 py-2.5 text-center items-center">
+                        <div class="font-medium text-slate-500">4ta toma BRAZO DOM.</div>
+                        <div id="f_t3_prom_pas" class="hidden"></div> <!-- Depósito técnico -->
+                        <div id="f_t4_pas" class="font-bold text-slate-800">-</div>
+                        <div id="f_t4_pad" class="font-medium text-slate-600">-</div>
+                    </div>
+
+                    <!-- Fila 5: Toma 1 Visita 2 -->
+                    <div class="grid grid-cols-3 border-b border-slate-150 py-2.5 text-center items-center bg-slate-50/30">
+                        <div class="font-medium text-slate-500">1ra toma V2 BRAZO DOM.</div>
+                        <div id="f_v2_t1_pas" class="font-bold text-slate-800">-</div>
+                        <div id="f_v2_t1_pad" class="font-medium text-slate-600">-</div>
+                    </div>
+
+                    <!-- Fila 6: Toma 2 Visita 2 -->
+                    <div class="grid grid-cols-3 border-b border-slate-150 py-2.5 text-center items-center bg-slate-50/30">
+                        <div class="font-medium text-slate-500">2da toma V2 BRAZO DOM.</div>
+                        <div id="f_v2_t2_pas" class="font-bold text-slate-800">-</div>
+                        <div id="f_v2_t2_pad" class="font-medium text-slate-600">-</div>
+                    </div>
+
+                    <!-- Fila Promedios de la ficha -->
+                    <div class="grid grid-cols-2 bg-slate-100/80 font-bold py-3 text-center border-t border-slate-200">
+                        <div class="border-r border-slate-200">
+                            <span class="text-[9px] text-slate-400 block uppercase">Promedio Visita 1</span>
+                            <span id="f_prom_v1" class="text-xs text-slate-700">-</span>
+                        </div>
+                        <div>
+                            <span class="text-[9px] text-slate-400 block uppercase">Promedio Visita 2</span>
+                            <span id="f_prom_v2" class="text-xs text-slate-700">-</span>
+                        </div>
+                    </div>
+
+                    <!-- Fila Promedio Final General -->
+                    <div class="bg-teal-900 text-white font-bold py-4 text-center">
+                        <span class="text-[9px] text-teal-300 block uppercase tracking-wider">Promedio General (V1 + V2)</span>
+                        <span id="f_prom_general" class="text-base font-extrabold">-</span>
+                    </div>
+                </div>
+
+                <!-- Caja de Resultados y Derivación Oficial -->
+                <div id="f_resultado_caja" class="hidden p-4 rounded-xl border space-y-2 text-xs">
+                    <span id="f_resultado_titulo" class="font-bold block text-sm"></span>
+                    <p id="f_resultado_texto" class="leading-relaxed"></p>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- JavaScript interactivo -->
+    <script>
+        let dbPacientes = JSON.parse(localStorage.getItem('ppa_pacientes')) || [];
+
+        window.onload = function() {
+            actualizarFechaFicha();
+            renderizarListaPacientes();
+        }
+
+        function actualizarFechaFicha(fechaString = null) {
+            if (fechaString) {
+                document.getElementById('f_fecha').innerText = fechaString;
+            } else {
+                const hoy = new Date().toLocaleDateString('es-CL', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+                document.getElementById('f_fecha').innerText = hoy;
+            }
+        }
+
+        function cargarDatosPorDefecto() {
+            document.getElementById('p_nombre').value = "Carlos Mendoza Silva";
+            document.getElementById('p_rut').value = "12.345.678-9";
+            document.getElementById('p_edad').value = "52";
+
+            document.getElementById('pa_izq_pas').value = 148;
+            document.getElementById('pa_izq_pad').value = 94;
+            document.getElementById('pa_der_pas').value = 136;
+            document.getElementById('pa_der_pad').value = 88;
+
+            document.getElementById('toma3_pas').value = 144;
+            document.getElementById('toma3_pad').value = 92;
+            document.getElementById('toma4_pas').value = 142;
+            document.getElementById('toma4_pad').value = 90;
+
+            document.getElementById('v2_t1_pas').value = 140;
+            document.getElementById('v2_t1_pad').value = 88;
+            document.getElementById('v2_t2_pas').value = 138;
+            document.getElementById('v2_t2_pad').value = 86;
+
+            sincronizarFicha();
+            procesarPerfilCompleto();
+        }
+
+        function limpiarFormulario() {
+            document.getElementById('p_nombre').value = "";
+            document.getElementById('p_rut').value = "";
+            document.getElementById('p_edad').value = "";
+
+            document.getElementById('pa_izq_pas').value = "";
+            document.getElementById('pa_izq_pad').value = "";
+            document.getElementById('pa_der_pas').value = "";
+            document.getElementById('pa_der_pad').value = "";
+
+            document.getElementById('toma3_pas').value = "";
+            document.getElementById('toma3_pad').value = "";
+            document.getElementById('toma4_pas').value = "";
+            document.getElementById('toma4_pad').value = "";
+
+            document.getElementById('v2_t1_pas').value = "";
+            document.getElementById('v2_t1_pad').value = "";
+            document.getElementById('v2_t2_pas').value = "";
+            document.getElementById('v2_t2_pad').value = "";
+
+            document.getElementById('live-brazo-badge').classList.add('hidden');
+            document.getElementById('live-v1-badge').classList.add('hidden');
+            document.getElementById('live-v2-badge').classList.add('hidden');
+
+            document.getElementById('f_izq_pas').innerText = "-";
+            document.getElementById('f_izq_pad').innerText = "-";
+            document.getElementById('f_der_pas').innerText = "-";
+            document.getElementById('f_der_pad').innerText = "-";
+            document.getElementById('f_brazo_dom').innerText = "-";
+            document.getElementById('f_t3_pas').innerText = "-";
+            document.getElementById('f_t3_pad').innerText = "-";
+            document.getElementById('f_t4_pas').innerText = "-";
+            document.getElementById('f_t4_pad').innerText = "-";
+            document.getElementById('f_v2_t1_pas').innerText = "-";
+            document.getElementById('f_v2_t1_pad').innerText = "-";
+            document.getElementById('f_v2_t2_pas').innerText = "-";
+            document.getElementById('f_v2_t2_pad').innerText = "-";
+            document.getElementById('f_prom_v1').innerText = "-";
+            document.getElementById('f_prom_v2').innerText = "-";
+            document.getElementById('f_prom_general').innerText = "-";
+
+            document.getElementById('f_resultado_caja').classList.add('hidden');
+            actualizarFechaFicha();
+            sincronizarFicha();
+        }
+
+        function sincronizarFicha() {
+            document.getElementById('f_nombre').innerText = document.getElementById('p_nombre').value || '-';
+            document.getElementById('f_rut').innerText = document.getElementById('p_rut').value || '-';
+            const edad = document.getElementById('p_edad').value;
+            document.getElementById('f_edad').innerText = edad ? edad + " años" : '-';
+        }
+
+        function renderizarListaPacientes() {
+            const lista = document.getElementById('lista-pacientes');
+            const busqueda = document.getElementById('buscador-pacientes').value.trim().toLowerCase();
+            const contador = document.getElementById('contador-pacientes');
+            
+            const filtrados = dbPacientes.filter(p => {
+                return p.nombre.toLowerCase().includes(busqueda) || p.rut.toLowerCase().includes(busqueda);
+            });
+
+            contador.innerText = dbPacientes.length;
+
+            if (filtrados.length === 0) {
+                lista.innerHTML = `
+                    <div class="text-center py-6 text-slate-400 text-xs">
+                        <i class="fa-solid fa-face-meh text-lg mb-2 block"></i> Sin coincidencias.
+                    </div>
+                `;
+                return;
+            }
+
+            lista.innerHTML = "";
+            filtrados.forEach((paciente, idx) => {
+                const esPendiente = paciente.estado === 'v1_guardada';
+                const badgeColor = esPendiente ? 'bg-amber-100 text-amber-800' : 'bg-teal-100 text-teal-800';
+                const badgeTexto = esPendiente ? 'Pendiente Visita 2' : 'Completado';
+                
+                const item = document.createElement('div');
+                item.className = "flex items-center justify-between p-3 bg-slate-50 hover:bg-slate-100 rounded-xl border border-slate-200 transition-all cursor-pointer";
+                item.onclick = (e) => {
+                    if(e.target.closest('.btn-eliminar')) return;
+                    cargarPaciente(paciente.rut);
+                };
+
+                item.innerHTML = `
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs font-bold text-slate-800 truncate">${paciente.nombre}</p>
+                        <p class="text-[10px] text-slate-500">RUT: ${paciente.rut} | ${paciente.edad} años</p>
+                        <div class="flex items-center gap-1.5 mt-1.5">
+                            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full ${badgeColor}">${badgeTexto}</span>
+                            <span class="text-[9px] text-slate-400"><i class="fa-regular fa-clock"></i> ${paciente.fechaModificacion}</span>
+                        </div>
+                    </div>
+                    <button class="btn-eliminar p-1.5 hover:bg-red-100 text-slate-400 hover:text-red-600 rounded-lg transition" onclick="eliminarPaciente('${paciente.rut}')">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
+                    </button>
+                `;
+                lista.appendChild(item);
+            });
+        }
+
+        function cargarPaciente(rut) {
+            const paciente = dbPacientes.find(p => p.rut === rut);
+            if (!paciente) return;
+
+            document.getElementById('p_nombre').value = paciente.nombre;
+            document.getElementById('p_rut').value = paciente.rut;
+            document.getElementById('p_edad').value = paciente.edad;
+
+            document.getElementById('pa_izq_pas').value = paciente.izq_pas || "";
+            document.getElementById('pa_izq_pad').value = paciente.izq_pad || "";
+            document.getElementById('pa_der_pas').value = paciente.der_pas || "";
+            document.getElementById('pa_der_pad').value = paciente.der_pad || "";
+            document.getElementById('toma3_pas').value = paciente.t3_pas || "";
+            document.getElementById('toma3_pad').value = paciente.t3_pad || "";
+            document.getElementById('toma4_pas').value = paciente.t4_pas || "";
+            document.getElementById('toma4_pad').value = paciente.t4_pad || "";
+
+            document.getElementById('v2_t1_pas').value = paciente.v2_t1_pas || "";
+            document.getElementById('v2_t1_pad').value = paciente.v2_t1_pad || "";
+            document.getElementById('v2_t2_pas').value = paciente.v2_t2_pas || "";
+            document.getElementById('v2_t2_pad').value = paciente.v2_t2_pad || "";
+
+            actualizarFechaFicha(paciente.fechaRegistro);
+            sincronizarFicha();
+            procesarPerfilCompleto();
+        }
+
+        function eliminarPaciente(rut) {
+            if (confirm("¿Estás seguro de que deseas eliminar este paciente de los registros locales?")) {
+                dbPacientes = dbPacientes.filter(p => p.rut !== rut);
+                localStorage.setItem('ppa_pacientes', JSON.stringify(dbPacientes));
+                renderizarListaPacientes();
+                limpiarFormulario();
+            }
+        }
+
+        function guardarProgreso(estadoFicha) {
+            const rut = document.getElementById('p_rut').value.trim();
+            const nombre = document.getElementById('p_nombre').value.trim();
+            const edad = document.getElementById('p_edad').value.trim();
+
+            if (!rut || !nombre) {
+                alert("Por favor, ingresa al menos el Nombre y RUT del paciente para poder guardar el registro.");
+                return;
+            }
+
+            const pacienteData = {
+                rut: rut,
+                nombre: nombre,
+                edad: edad,
+                fechaRegistro: document.getElementById('f_fecha').innerText,
+                fechaModificacion: new Date().toLocaleDateString('es-CL') + " " + new Date().toLocaleTimeString('es-CL', {hour: '2-digit', minute:'2-digit'}),
+                estado: estadoFicha === 'v1' ? 'v1_guardada' : 'v2_completada',
+
+                izq_pas: parseInt(document.getElementById('pa_izq_pas').value) || null,
+                izq_pad: parseInt(document.getElementById('pa_izq_pad').value) || null,
+                der_pas: parseInt(document.getElementById('pa_der_pas').value) || null,
+                der_pad: parseInt(document.getElementById('pa_der_pad').value) || null,
+                t3_pas: parseInt(document.getElementById('toma3_pas').value) || null,
+                t3_pad: parseInt(document.getElementById('toma3_pad').value) || null,
+                t4_pas: parseInt(document.getElementById('toma4_pas').value) || null,
+                t4_pad: parseInt(document.getElementById('toma4_pad').value) || null,
+
+                v2_t1_pas: parseInt(document.getElementById('v2_t1_pas').value) || null,
+                v2_t1_pad: parseInt(document.getElementById('v2_t1_pad').value) || null,
+                v2_t2_pas: parseInt(document.getElementById('v2_t2_pas').value) || null,
+                v2_t2_pad: parseInt(document.getElementById('v2_t2_pad').value) || null,
+            };
+
+            const index = dbPacientes.findIndex(p => p.rut === rut);
+            if (index !== -1) {
+                dbPacientes[index] = pacienteData;
+            } else {
+                dbPacientes.push(pacienteData);
+            }
+
+            localStorage.setItem('ppa_pacientes', JSON.stringify(dbPacientes));
+            renderizarListaPacientes();
+
+            alert(estadoFicha === 'v1' 
+                ? `Visita 1 para ${nombre} guardada con éxito en estado 'Pendiente Visita 2'.` 
+                : `Ficha de control de ${nombre} guardada y completada con éxito.`
+            );
+        }
+
+        function dispararCalculoCompleto() {
+            procesarPerfilCompleto();
+        }
+
+        function procesarPerfilCompleto() {
+            sincronizarFicha();
+
+            const izq_pas = parseInt(document.getElementById('pa_izq_pas').value) || 0;
+            const izq_pad = parseInt(document.getElementById('pa_izq_pad').value) || 0;
+            const der_pas = parseInt(document.getElementById('pa_der_pas').value) || 0;
+            const der_pad = parseInt(document.getElementById('pa_der_pad').value) || 0;
+
+            const t3_pas = parseInt(document.getElementById('toma3_pas').value) || 0;
+            const t3_pad = parseInt(document.getElementById('toma3_pad').value) || 0;
+            const t4_pas = parseInt(document.getElementById('toma4_pas').value) || 0;
+            const t4_pad = parseInt(document.getElementById('toma4_pad').value) || 0;
+
+            const v2_t1_pas = parseInt(document.getElementById('v2_t1_pas').value) || 0;
+            const v2_t1_pad = parseInt(document.getElementById('v2_t1_pad').value) || 0;
+            const v2_t2_pas = parseInt(document.getElementById('v2_t2_pas').value) || 0;
+            const v2_t2_pad = parseInt(document.getElementById('v2_t2_pad').value) || 0;
+
+            document.getElementById('f_izq_pas').innerText = izq_pas ? izq_pas + " mmHg" : "-";
+            document.getElementById('f_izq_pad').innerText = izq_pad ? izq_pad + " mmHg" : "-";
+            document.getElementById('f_der_pas').innerText = der_pas ? der_pas + " mmHg" : "-";
+            document.getElementById('f_der_pad').innerText = der_pad ? der_pad + " mmHg" : "-";
+
+            let brazoDominante = '-';
+            const liveBrazoBadge = document.getElementById('live-brazo-badge');
+            if (izq_pas > 0 || der_pas > 0) {
+                brazoDominante = (izq_pas >= der_pas) ? 'IZQUIERDO' : 'DERECHO';
+                const valorMax = Math.max(izq_pas, der_pas);
+                document.getElementById('f_brazo_dom').innerText = brazoDominante + " (por PAS de " + valorMax + " mmHg)";
+                
+                liveBrazoBadge.innerHTML = `<i class="fa-solid fa-hand-point-right"></i> Dominante: ${brazoDominante}`;
+                liveBrazoBadge.classList.remove('hidden');
+            } else {
+                document.getElementById('f_brazo_dom').innerText = "-";
+                liveBrazoBadge.classList.add('hidden');
+            }
+
+            document.getElementById('f_t3_pas').innerText = t3_pas ? t3_pas + " mmHg" : "-";
+            document.getElementById('f_t3_pad').innerText = t3_pad ? t3_pad + " mmHg" : "-";
+            document.getElementById('f_t4_pas').innerText = t4_pas ? t4_pas + " mmHg" : "-";
+            document.getElementById('f_t4_pad').innerText = t4_pad ? t4_pad + " mmHg" : "-";
+
+            document.getElementById('f_v2_t1_pas').innerText = v2_t1_pas ? v2_t1_pas + " mmHg" : "-";
+            document.getElementById('f_v2_t1_pad').innerText = v2_t1_pad ? v2_t1_pad + " mmHg" : "-";
+            document.getElementById('f_v2_t2_pas').innerText = v2_t2_pas ? v2_t2_pas + " mmHg" : "-";
+            document.getElementById('f_v2_t2_pad').innerText = v2_t2_pad ? v2_t2_pad + " mmHg" : "-";
+
+            const prom_v1_pas = (t3_pas && t4_pas) ? Math.round((t3_pas + t4_pas) / 2) : null;
+            const prom_v1_pad = (t3_pad && t4_pad) ? Math.round((t3_pad + t4_pad) / 2) : null;
+            const liveV1Badge = document.getElementById('live-v1-badge');
+            
+            if (prom_v1_pas && prom_v1_pad) {
+                document.getElementById('f_prom_v1').innerText = `${prom_v1_pas} / ${prom_v1_pad} mmHg`;
+                liveV1Badge.innerHTML = `<i class="fa-solid fa-chart-simple"></i> Promedio V1: ${prom_v1_pas}/${prom_v1_pad} mmHg`;
+                liveV1Badge.classList.remove('hidden');
+            } else {
+                document.getElementById('f_prom_v1').innerText = "-";
+                liveV1Badge.classList.add('hidden');
+            }
+
+            const prom_v2_pas = (v2_t1_pas && v2_t2_pas) ? Math.round((v2_t1_pas + v2_t2_pas) / 2) : null;
+            const prom_v2_pad = (v2_t1_pad && v2_t2_pad) ? Math.round((v2_t1_pad + v2_t2_pad) / 2) : null;
+            const liveV2Badge = document.getElementById('live-v2-badge');
+
+            if (prom_v2_pas && prom_v2_pad) {
+                document.getElementById('f_prom_v2').innerText = `${prom_v2_pas} / ${prom_v2_pad} mmHg`;
+                liveV2Badge.innerHTML = `<i class="fa-solid fa-chart-simple"></i> Promedio V2: ${prom_v2_pas}/${prom_v2_pad} mmHg`;
+                liveV2Badge.classList.remove('hidden');
+            } else {
+                document.getElementById('f_prom_v2').innerText = "-";
+                liveV2Badge.classList.add('hidden');
+            }
+
+            const prom_final_pas = (prom_v1_pas && prom_v2_pas) ? Math.round((prom_v1_pas + prom_v2_pas) / 2) : null;
+            const prom_final_pad = (prom_v1_pad && prom_v2_pad) ? Math.round((prom_v1_pad + prom_v2_pad) / 2) : null;
+
+            const cajaRes = document.getElementById('f_resultado_caja');
+            const tituloRes = document.getElementById('f_resultado_titulo');
+            const textoRes = document.getElementById('f_resultado_texto');
+
+            if (prom_final_pas && prom_final_pad) {
+                document.getElementById('f_prom_general').innerText = `${prom_final_pas} / ${prom_final_pad} mmHg`;
+                cajaRes.classList.remove('hidden');
+
+                if (prom_final_pas >= 140 || prom_final_pad >= 90) {
+                    cajaRes.className = "p-4 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 text-xs space-y-2 mt-4 transition-all-custom";
+                    tituloRes.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-rose-600"></i> CLASIFICACIÓN: ALTA (SOSPECHA DE HTA)`;
+                    
+                    let detonante = "";
+                    if (prom_final_pas >= 140 && prom_final_pad >= 90) {
+                        detonante = "la presión Sistólica (PAS ≥ 140) y la Diastólica (PAD ≥ 90)";
+                    } else if (prom_final_pas >= 140) {
+                        detonante = "la presión Sistólica (PAS ≥ 140)";
+                    } else {
+                        detonante = "la presión Diastólica (PAD ≥ 90)";
+                    }
+
+                    textoRes.innerHTML = `El paciente presenta un promedio consolidado final de <strong>${prom_final_pas}/${prom_final_pad} mmHg</strong>. Dado que ${detonante} excede el límite clínico, se debe completar la ficha y realizar la <strong>derivación médica</strong> de manera prioritaria para el ingreso formal al Programa de Salud Cardiovascular (PSCV) bajo garantía GES (Plazo de 45 días).`;
+                } else if (prom_final_pas >= 121 || prom_final_pad >= 81) {
+                    cajaRes.className = "p-4 rounded-xl border border-amber-200 bg-amber-50 text-amber-800 text-xs space-y-2 mt-4 transition-all-custom";
+                    tituloRes.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-600"></i> CLASIFICACIÓN: RIESGO (PREHIPERTENSIÓN)`;
+                    textoRes.innerHTML = `El promedio consolidado es de <strong>${prom_final_pas}/${prom_final_pad} mmHg</strong>. Se sitúa en rango de prehipertensión. Se recomienda consejería estructurada de enfermería sobre hábitos, restricción de sodio (2g/día) y agendar reevaluación.`;
+                } else {
+                    cajaRes.className = "p-4 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs space-y-2 mt-4 transition-all-custom";
+                    tituloRes.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i> CLASIFICACIÓN: NORMAL`;
+                    textoRes.innerHTML = `El promedio consolidado es de <strong>${prom_final_pas}/${prom_final_pad} mmHg</strong>, ubicándose bajo el rango sospechoso (< 120/80). Se sugiere educar al paciente sobre estilos de vida saludables y control preventivo anual (EMPA).`;
+                }
+            } else {
+                document.getElementById('f_prom_general').innerText = "-";
+                if (prom_v1_pas && prom_v1_pad) {
+                    cajaRes.classList.remove('hidden');
+                    cajaRes.className = "p-4 rounded-xl border border-amber-200 bg-amber-50 text-amber-800 text-xs space-y-2 mt-4 transition-all-custom";
+                    tituloRes.innerHTML = `<i class="fa-solid fa-hourglass-half"></i> ESTADO: VISITA 1 COMPLETADA, EN ESPERA DE CONTROL`;
+                    textoRes.innerHTML = `El promedio de la primera visita arrojó <strong>${prom_v1_pas}/${prom_v1_pad} mmHg</strong>. Recuerda agendar la segunda consulta en un día diferente y guardar el perfil del paciente para completar el tamizaje.`;
+                } else {
+                    cajaRes.classList.add('hidden');
+                }
+            }
+        }
+    </script>
+
+</body>
+</html>
